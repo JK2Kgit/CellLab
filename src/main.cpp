@@ -1,5 +1,3 @@
-#include "editor.hpp"
-
 #include <SFML/Graphics.hpp>
 #include <imgui.h>
 #include <imgui-SFML.h>
@@ -10,10 +8,8 @@
 #include <windows.h>
 #endif
 
-#include <algorithm>
-#include <cfloat>
-#include <cmath>
-#include <iostream>
+import std;
+import celllab.editor;
 
 namespace {
 
@@ -74,7 +70,8 @@ void processInterfaceEvent(const sf::RenderWindow& window, const sf::Event& even
         mousePosition(move->position);
     } else if (event.is<sf::Event::MouseLeft>()) {
         if (!ImGui::IsAnyMouseDown()) {
-            io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+            constexpr float outsideWindow = -std::numeric_limits<float>::max();
+            io.AddMousePosEvent(outsideWindow, outsideWindow);
         }
     } else {
         ImGui::SFML::ProcessEvent(window, event);
@@ -130,7 +127,7 @@ void runEditor(sf::RenderWindow& window, float scale) {
         io.DisplaySize = viewport;
         io.DeltaTime = seconds;
         ImGui::NewFrame();
-        editor.draw(viewport, seconds);
+        editor.draw(viewport.x, viewport.y, seconds);
         window.clear(sf::Color(19, 25, 32));
         ImGui::SFML::Render(window);
         window.display();

@@ -4,7 +4,7 @@ CellLab to edytor i symulator dwuwymiarowych automatów komórkowych. Możesz po
 
 ## Budowanie i uruchamianie
 
-Wymagania to CMake 3.24 lub nowszy, kompilator C++23 i dostęp do internetu przy pierwszej konfiguracji. CMake pobiera SFML 3.0.2, Dear ImGui 1.91.5 i ImGui-SFML 3.0. SFML obsługuje okno i renderowanie, Dear ImGui dostarcza kontrolki edytorów, a ImGui-SFML łączy obie biblioteki.
+Wymagania to CMake 3.28 lub nowszy, MSVC z modułem biblioteki standardowej C++23 i internet przy pierwszej konfiguracji. Zależności to SFML 3.0.2, Dear ImGui 1.91.5, ImGui-SFML 3.0, Boost.JSON 1.88 lub nowszy oraz GoogleTest 1.17.0 do testów. CMake pobiera potrzebne biblioteki.
 
 Na Windows z Visual Studio 2022 zainstaluj pakiet „Programowanie aplikacji klasycznych w języku C++”. W PowerShellu przejdź do katalogu z tym README i wykonaj:
 
@@ -16,25 +16,30 @@ cmake --build build --config Release --parallel
 
 Na Windows ARM zamień `-A x64` na `-A ARM64` i zainstaluj narzędzia kompilacji ARM64 w Visual Studio. Użyj osobnego katalogu budowania przy zmianie architektury.
 
-Na Windows możesz też uruchomić `celllab.exe` dwuklikiem w Eksploratorze. Aplikacja otwiera własne okno, a rozmiar kontrolek dobiera przy starcie na podstawie skali ekranu.
-
 ## Sterowanie
 
-1. Wybierz przykład w **Preset**. Wybór przykładu zastępuje bieżącą planszę, stany i reguły.
-2. W **States** możesz dodać stan oraz zmienić jego nazwę i kolor. Lewy przycisk myszy przełącza komórkę na następny stan, a po ostatnim wraca do stanu 0. Prawy od razu przywraca stan 0. Przeciągnij, aby zmienić kilka komórek.
-3. W **Rules** ustaw stan źródłowy i wynikowy. Zaznacz **Unconditional** albo wskaż stan sąsiada oraz zakres jego liczności. Przyciski **Up** i **Down** zmieniają priorytet.
-4. **Run/Pause** włącza i zatrzymuje symulację, **Step** wykonuje jedną generację podczas pauzy, a **Steps/s** zmienia tempo. **Clear board** przywraca stan 0 na całej planszy, zachowując stany i reguły.
+Przycisk **Help** w prawym górnym rogu otwiera instrukcję obsługi i listę zależności.
 
-Plansza ma 60 × 40 pól. W każdej generacji komórki korzystają ze stanów z poprzedniej generacji. Reguła może uwzględnić maksymalnie ośmiu sąsiadów, a pola poza planszą są pomijane. Wygrywa pierwsza pasująca reguła. Gdy żadna nie pasuje, komórka zachowuje stan.
+- **Preset** wczytuje przykładową planszę 80 × 56 wraz ze stanami i regułami.
+- **States** pozwala dodawać stany i edytować ich nazwy oraz kolory. Na planszy lewy przycisk myszy zmienia stan, a prawy przywraca stan 0.
+- **Rules** pozwala ustawić reguły przejścia. **Up** i **Down** zmieniają ich kolejność. Wygrywa pierwsza pasująca reguła.
+- **Run/Pause** uruchamia i zatrzymuje symulację. **Step** wykonuje jedną generację, **Steps/s** ustawia tempo, a **Step time** pokazuje czas obliczenia ostatniego kroku. **Clear board** przywraca stan 0 na całej planszy.
+- **Configuration** zapisuje i wczytuje automat w JSON za pomocą **Save** i **Load**. Domyślna nazwa pliku to `celllab.json`.
 
-Na pokazie wybierz **Game of Life**, kliknij **Step** dwa razy i obserwuj trzy komórki pośrodku. Potem w **Rules** użyj **Up**, aby przesunąć bezwarunkową regułę `Alive → Empty` przed regułę przeżycia. Kolejny krok pokaże wpływ priorytetu na wynik.
+## Testy jednostkowe
 
-## Plany rozwoju
+Po zbudowaniu projektu uruchom:
 
-- Zapis i odczyt konfiguracji automatów.
-- Łączenie warunków reguł operatorami AND i OR oraz wybór rodzaju sąsiedztwa.
-- Statystyki symulacji i testy jednostkowe.
+```powershell
+ctest --test-dir build -C Release --output-on-failure
+```
+
+CTest wyświetla osobny wynik dla każdego przypadku GoogleTest. Aby uruchomić tylko jeden przypadek, użyj filtra `-R`:
+
+```powershell
+ctest --test-dir build -C Release -R Simulation.GameOfLifeUsesPreviousGeneration --output-on-failure
+```
 
 ## Wykorzystanie AI
 
-Było wykorzytane przy planowaniu, tworzeniu ui i do debugowania błędów.
+AI wykorzystano przy planowaniu, tworzeniu interfejsu i debugowaniu.
